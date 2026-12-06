@@ -15,7 +15,7 @@ export default function Login() {
     <div className="shell">
       <div className="page no-nav" style={{ paddingTop: 48 }}>
         <div className="center">
-          <img src="/icons/icon-192.png" width={84} height={84} alt="" style={{ borderRadius: 22 }} />
+          <img src="/icons/icon-192.png" width={96} height={96} alt="Gofitly logo" />
           <h1 style={{ fontSize: 34, marginTop: 14 }}>Gofit<span className="accent">ly</span></h1>
           <p className="muted mt8">Your personal gym coach in your pocket — from day one to pro level.</p>
         </div>

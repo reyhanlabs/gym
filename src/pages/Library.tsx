@@ -1,3 +1,4 @@
+import { ExerciseMedia } from '../components/ExerciseMedia'
 import { useMemo, useState } from 'react'
 import { EXERCISES, EQ_LABEL } from '../data/exercises'
 import { MUSCLE_LABEL, type Muscle } from '../types'
@@ -34,6 +35,7 @@ export default function Library() {
       <div className="col">
         {list.map((e) => (
           <button key={e.id} className="card tap row" onClick={() => setOpen(e.id)}>
+            <ExerciseMedia exId={e.id} size="sm" />
             <div className="grow"><b>{e.name}</b><div className="muted small">{MUSCLE_LABEL[e.muscle]} • {EQ_LABEL[e.eq]}</div></div>
             <span className={cx('tag', ['', 'g', 'w', 'r'][e.lvl])}>{['', 'Beginner', 'Intermediate', 'Advanced'][e.lvl]}</span>
           </button>

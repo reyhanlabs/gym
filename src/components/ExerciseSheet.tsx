@@ -1,5 +1,6 @@
 import { getEx, EQ_LABEL } from '../data/exercises'
 import { MUSCLE_LABEL } from '../types'
+import { ExerciseMedia } from './ExerciseMedia'
 import { Sheet } from './ui'
 import { useData } from '../lib/data'
 import { bestE1, history } from '../lib/coach'
@@ -17,6 +18,7 @@ export function ExerciseSheet({ exId, onClose }: { exId: string | null; onClose:
   const last = h[0]
   return (
     <Sheet open onClose={onClose} title={ex.name}>
+      <ExerciseMedia exId={ex.id} />
       <div className="row wrap mb12">
         <span className="tag a">{MUSCLE_LABEL[ex.muscle]}</span>
         {ex.secondary.map((m) => <span key={m} className="tag">{MUSCLE_LABEL[m]}</span>)}

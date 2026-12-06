@@ -14,6 +14,7 @@ import { warmupSets } from '../lib/calc'
 import { cx, fmtClock, fmtDuration, fmtNum, fmtVol } from '../lib/utils'
 import type { ExLog, SetLog, Workout as W } from '../types'
 import { MUSCLE_LABEL } from '../types'
+import { ExerciseMedia } from '../components/ExerciseMedia'
 import { kgToU, uToKg, wNum, useUnit } from '../lib/units'
 
 function NumInput({ value, onChange, placeholder, label }: { value: number; onChange: (n: number) => void; placeholder?: string; label: string }) {
@@ -181,9 +182,11 @@ export default function Workout() {
         return (
           <div key={`${e.exId}-${i}`} className="card ex" style={{ marginBottom: 12 }}>
             <div className="ex-head">
-              <button className="grow" style={{ textAlign: 'left' }} onClick={() => setInfo(e.exId)}>
+              <button className="grow xrow" style={{ textAlign: 'left' }} onClick={() => setInfo(e.exId)} aria-label={`${ex.name} — how to`}>
+                <ExerciseMedia exId={e.exId} size="sm" /><span>
                 <b>{ex.name}</b> <Icon name="info" size={14} />
                 <div className="muted small">{MUSCLE_LABEL[ex.muscle]} • target {e.repMin}–{e.repMax} {ex.timed ? 'sec' : 'reps'} • rest {fmtClock(e.restSec)}</div>
+                </span>
               </button>
               <button className="icon-btn" aria-label="Swap exercise" onClick={() => setSwap(i)}><Icon name="swap" /></button>
             </div>
