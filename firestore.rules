@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// GymKu — aturan keamanan Firestore
+// Prinsip: setiap pengguna HANYA bisa membaca/menulis data miliknya sendiri (users/{uid}/...),
+// seluruh path lain ditolak, dan setiap dokumen divalidasi bentuk + ukurannya di sisi server.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function optNum(m, k, lo, hi) {
+      return !(k in m) || (m[k] is number && m[k] >= lo && m[k] <= hi);
+    }
+    function optStr(m, k, max) {
+      return !(k in m) || (m[k] is string && m[k].size() <= max);
+    }
+
+    function validProfile(p) {
+      return p is map
+        && p.keys().hasOnly(['name', 'goal', 'level', 'daysPerWeek', 'equipment', 'sessionMin', 'weekdays',
+                             'weightKg', 'heightCm', 'age', 'sex', 'activity', 'reminderTime', 'reminderOn', 'createdAt'])
+        && p.name is string && p.name.size() <= 60
+        && p.goal in ['fatloss', 'muscle', 'strength', 'general']
+        && p.level in ['beginner', 'intermediate', 'advanced']
+        && p.equipment in ['gym', 'dumbbell', 'bodyweight']
+        && p.daysPerWeek is number && p.daysPerWeek >= 1 && p.daysPerWeek <= 7
+        && p.sessionMin is number && p.sessionMin >= 10 && p.sessionMin <= 240
+        && p.weekdays is list && p.weekdays.size() <= 7
+        && optNum(p, 'weightKg', 20, 500)
+        && optNum(p, 'heightCm', 80, 260)
+        && optNum(p, 'age', 10, 110)
+        && optNum(p, 'activity', 1, 2.5)
+        && (!('sex' in p) || p.sex in ['male', 'female'])
+        && optStr(p, 'reminderTime', 5)
+        && (!('reminderOn' in p) || p.reminderOn is bool)
+        && p.createdAt is number;
+    }
+
+    function validProgram(g) {
+      return g == null
+        || (g is map
+            && g.keys().hasOnly(['id', 'name', 'split', 'days', 'schedule', 'startedAt', 'createdAt'])
+            && g.name is string && g.name.size() <= 140
+            && g.days is list && g.days.size() <= 7
+            && g.schedule is map && g.schedule.size() <= 7);
+    }
+
+    function validUserDoc(d) {
+      return d.keys().hasOnly(['profile', 'program', 'updatedAt', 'schemaVersion'])
+        && (!('profile' in d) || validProfile(d.profile))
+        && (!('program' in d) || validProgram(d.program))
+        && (!('updatedAt' in d) || d.updatedAt is number)
+        && (!('schemaVersion' in d) || d.schemaVersion is number);
+    }
+
+    function validWorkout(d, id) {
+      return d.keys().hasOnly(['id', 'date', 'durationSec', 'dayId', 'name', 'exercises', 'volume', 'prs', 'notes', 'createdAt'])
+        && d.id == id
+        && d.date is number
+        && d.durationSec is number && d.durationSec >= 0 && d.durationSec <= 86400
+        && d.name is string && d.name.size() <= 100
+        && d.exercises is list && d.exercises.size() <= 40
+        && d.volume is number && d.volume >= 0
+        && d.prs is list && d.prs.size() <= 40
+        && optStr(d, 'notes', 1000)
+        && optStr(d, 'dayId', 40)
+        && d.createdAt is number;
+    }
+
+    function validBodyLog(d, id) {
+      return d.keys().hasOnly(['id', 'date', 'weightKg', 'createdAt'])
+        && d.id == id
+        && d.date is number
+        && d.weightKg is number && d.weightKg >= 20 && d.weightKg <= 500
+        && d.createdAt is number;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validUserDoc(request.resource.data);
+
+      match /workouts/{wid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validWorkout(request.resource.data, wid);
+      }
+
+      match /bodylogs/{bid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validBodyLog(request.resource.data, bid);
+      }
+    }
+
+    // Semua yang lain: tolak.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
