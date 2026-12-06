@@ -41,7 +41,7 @@ function Authed() {
   if (!profile) return <Onboarding />
   const hideNav = pathname === '/workout'
   return (
-    <div className="shell">
+    <div className={hideNav ? 'shell nonav' : 'shell'}>
       {error && <div className="err" role="alert" style={{ margin: 12 }}>{error}</div>}
       <Routes>
         <Route path="/" element={<Home />} />
