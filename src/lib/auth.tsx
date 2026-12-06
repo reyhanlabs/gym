@@ -19,7 +19,7 @@ const Ctx = createContext<AuthCtx>(null as unknown as AuthCtx)
 export const useAuth = () => useContext(Ctx)
 
 const DEMO_KEY = 'gymku:demo:session'
-const demoUser: AppUser = { uid: 'demo', name: 'Demo User', email: 'demo@lokal', demo: true }
+const demoUser: AppUser = { uid: 'demo', name: 'Demo User', email: 'demo@local', demo: true }
 
 const isIOSStandalone = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) &&

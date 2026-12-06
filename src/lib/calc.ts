@@ -53,7 +53,7 @@ export function warmupSets(work: number, barOrMin = 20, inc = 2.5): Array<{ w: n
   ]
 }
 
-// ====== ICS (kalender) ======
+// ====== ICS (calendar export) ======
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 const fold = (line: string): string => {
   const out: string[] = []

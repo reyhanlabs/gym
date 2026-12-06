@@ -37,8 +37,8 @@ function beep() {
     const ctx = new AC(); const o = ctx.createOscillator(); const g = ctx.createGain()
     o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(ctx.destination)
     o.start(); setTimeout(() => { o.frequency.value = 1175 }, 140); setTimeout(() => { o.stop(); ctx.close() }, 320)
-  } catch { /* abaikan */ }
-  try { navigator.vibrate?.([200, 100, 200]) } catch { /* abaikan */ }
+  } catch { /* ignore */ }
+  try { navigator.vibrate?.([200, 100, 200]) } catch { /* ignore */ }
 }
 
 export default function Workout() {
@@ -60,7 +60,7 @@ export default function Workout() {
   // keep the screen awake during the workout
   useEffect(() => {
     let lock: { release: () => Promise<void> } | null = null
-    const req = async () => { try { lock = await (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock?.request('screen') ?? null } catch { /* ditolak */ } }
+    const req = async () => { try { lock = await (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock?.request('screen') ?? null } catch { /* denied */ } }
     req()
     const vis = () => { if (document.visibilityState === 'visible') req() }
     document.addEventListener('visibilitychange', vis)
@@ -98,7 +98,7 @@ export default function Workout() {
         if (k !== i) return e
         const sets = e.sets.map((x, m) => {
           if (m === j) return { ...x, done: true }
-          // salin beban ke set berikutnya yang masih kosong
+          // copy the weight to the next empty set
           if (m > j && !x.done && !x.warm && x.w === 0 && s.w > 0) return { ...x, w: s.w }
           return x
         })
@@ -109,7 +109,7 @@ export default function Workout() {
       return lastSet ? { ...d, exercises: exs } : { ...d, exercises: exs, restEndsAt: Date.now() + rest * 1000, restTotal: rest }
     })
     if (!s.warm && !def.timed) setRpeFor({ e: i, s: j })
-    try { navigator.vibrate?.(30) } catch { /* abaikan */ }
+    try { navigator.vibrate?.(30) } catch { /* ignore */ }
   }
 
   const addSet = (i: number) => patchEx(i, (e) => {
@@ -137,7 +137,7 @@ export default function Workout() {
     setAdding(false)
   }
 
-  // ringkasan untuk disimpan
+  // summary to be saved
   const cleaned: ExLog[] = draft.exercises.map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) })).filter((e) => e.sets.length > 0)
   const prs = finish ? detectPRs(cleaned, workouts) : []
   const vol = volumeOf(cleaned)

@@ -2,7 +2,7 @@ import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, type Auth } from 'firebase/auth'
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, type Firestore } from 'firebase/firestore'
 
-// Konfigurasi web Firebase bersifat publik; keamanan data dijaga oleh Auth + firestore.rules.
+// The Firebase web config is public; data security is enforced by Auth + firestore.rules.
 const cfg = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
@@ -18,7 +18,7 @@ export const app: FirebaseApp | null = firebaseEnabled ? initializeApp(cfg) : nu
 export const auth: Auth | null = app ? getAuth(app) : null
 export const db: Firestore | null = app
   ? initializeFirestore(app, {
-      // cache offline + sinkron antar-tab: aplikasi tetap jalan tanpa sinyal di gym
+      // offline cache + cross-tab sync: the app keeps working without signal in the gym
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     })
   : null

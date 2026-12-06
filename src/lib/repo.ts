@@ -17,7 +17,7 @@ export interface Repo {
   deleteAll(): Promise<void>
 }
 
-/** Firestore menolak `undefined`; buang lewat serialisasi JSON. */
+/** Firestore rejects `undefined`; strip it via JSON serialisation. */
 const clean = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 
 export function createFirestoreRepo(uid: string): Repo {
@@ -30,7 +30,7 @@ export function createFirestoreRepo(uid: string): Repo {
       onSnapshot(userRef, (s) => cb(s.exists() ? (s.data() as UserDoc) : null, s.metadata.fromCache), err),
     saveUserDoc: async (patch) => {
       const data = clean({ ...patch, updatedAt: Date.now(), schemaVersion: 1 })
-      // mergeFields: field tingkat-atas diganti utuh (bukan digabung), mis. schedule yang dihapus tidak "bangkit lagi"
+      // mergeFields: top-level fields are replaced whole (not merged), so e.g. a removed schedule day does not come back
       await setDoc(userRef, data, { mergeFields: Object.keys(data) })
     },
     subscribeWorkouts: (cb, err) =>
@@ -55,7 +55,7 @@ export function createFirestoreRepo(uid: string): Repo {
   }
 }
 
-// ===== Mode demo (tanpa Firebase): data hanya di perangkat ini =====
+// ===== Demo mode (no Firebase): data stays on this device =====
 interface LocalStore { user: UserDoc | null; workouts: Workout[]; bodylogs: BodyLog[] }
 const listeners = new Set<() => void>()
 

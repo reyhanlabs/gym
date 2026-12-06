@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// Gofitly — aturan keamanan Firestore
-// Prinsip: setiap pengguna HANYA bisa membaca/menulis data miliknya sendiri (users/{uid}/...),
-// seluruh path lain ditolak, dan setiap dokumen divalidasi bentuk + ukurannya di sisi server.
+// Gofitly — Firestore security rules
+// Principle: every user can ONLY read/write their own data (users/{uid}/...),
+// every other path is denied, and each document's shape and size are validated server-side.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -91,7 +91,7 @@ service cloud.firestore {
       }
     }
 
-    // Semua yang lain: tolak.
+    // Everything else: deny.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -33,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        // jangan cache endpoint auth/firebase; hanya aset aplikasi
+        // do not cache auth/firebase endpoints; app assets only
         navigateFallbackDenylist: [/^\/__\//, /^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}']
       }

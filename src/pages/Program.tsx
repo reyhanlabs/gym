@@ -14,7 +14,7 @@ import { Picker } from './Workout'
 export default function Program() {
   const { profile, program, workouts, saveProgram, saveProfileAndProgram, saveProfile } = useData()
   const toast = useToast()
-  const [tab, setTab] = useState<'jadwal' | 'program'>('jadwal')
+  const [tab, setTab] = useState<'schedule' | 'program'>('schedule')
   const [edit, setEdit] = useState<{ d: string; i: number } | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [add, setAdd] = useState<string | null>(null)
@@ -48,9 +48,9 @@ export default function Program() {
   return (
     <div className="page">
       <PageHeader title="Program" sub={`${program.name}`} />
-      <div className="mb12"><Segmented value={tab} onChange={setTab} options={[['jadwal', 'Schedule'], ['program', 'Workouts']]} /></div>
+      <div className="mb12"><Segmented value={tab} onChange={setTab} options={[['schedule', 'Schedule'], ['program', 'Workouts']]} /></div>
 
-      {tab === 'jadwal' && (
+      {tab === 'schedule' && (
         <>
           <div className="card">
             <div className="row between"><b>Week {meso.week}/4 • {meso.label}</b><span className="tag a">RPE ≈ {meso.rpe}</span></div>

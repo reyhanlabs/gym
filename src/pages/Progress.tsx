@@ -10,13 +10,13 @@ import { MUSCLE_LABEL, type Muscle } from '../types'
 import { DAY_MS, cx, fmtDate, fmtDuration, fmtNum, fmtVol, startOfDay, startOfWeek } from '../lib/utils'
 import { kgToU, wNum, wFmt, useUnit } from '../lib/units'
 
-type Tab = 'ringkasan' | 'kekuatan' | 'tubuh' | 'riwayat'
+type Tab = 'overview' | 'strength' | 'body' | 'history'
 
 export default function Progress() {
   const unit = useUnit()
   const { workouts, bodylogs, profile, removeWorkout, removeBodyLog } = useData()
   const toast = useToast()
-  const [tab, setTab] = useState<Tab>('ringkasan')
+  const [tab, setTab] = useState<Tab>('overview')
   const [exId, setExId] = useState('')
   const [bw, setBw] = useState(false)
   const [del, setDel] = useState<{ kind: 'w' | 'b'; id: string } | null>(null)
@@ -57,9 +57,9 @@ export default function Progress() {
   return (
     <div className="page">
       <PageHeader title="Progress" sub="Numbers going up = training that works" />
-      <div className="mb12"><Segmented value={tab} onChange={setTab} options={[['ringkasan', 'Overview'], ['kekuatan', 'Strength'], ['tubuh', 'Body'], ['riwayat', 'History']]} /></div>
+      <div className="mb12"><Segmented value={tab} onChange={setTab} options={[['overview', 'Overview'], ['strength', 'Strength'], ['body', 'Body'], ['history', 'History']]} /></div>
 
-      {tab === 'ringkasan' && (
+      {tab === 'overview' && (
         <>
           <div className="grid2">
             <div className="stat"><b>{workouts.length}</b><span>total sessions</span></div>
@@ -82,7 +82,7 @@ export default function Progress() {
         </>
       )}
 
-      {tab === 'kekuatan' && (
+      {tab === 'strength' && (
         !performed.length ? <div className="card center muted">No data yet. Finish your first workout to see strength charts.</div> : (
           <>
             <label className="f" htmlFor="exsel" style={{ marginTop: 0 }}>Exercise</label>
@@ -106,7 +106,7 @@ export default function Progress() {
         )
       )}
 
-      {tab === 'tubuh' && (
+      {tab === 'body' && (
         <>
           <button className="btn primary block mb12" onClick={() => setBw(true)}><Icon name="plus" /> Log body weight</button>
           <div className="card">
@@ -120,7 +120,7 @@ export default function Progress() {
         </>
       )}
 
-      {tab === 'riwayat' && (
+      {tab === 'history' && (
         !workouts.length ? <div className="card center muted">No workout history yet.</div> : workouts.map((w) => (
           <div key={w.id} className="card" style={{ marginBottom: 8 }}>
             <button className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => setOpenId(openId === w.id ? null : w.id)}>

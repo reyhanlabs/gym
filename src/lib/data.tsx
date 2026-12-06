@@ -49,7 +49,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const repo = firebaseEnabled && !user.demo ? createFirestoreRepo(user.uid) : createLocalRepo(user.uid)
     repoRef.current = repo
     const onErr = (e: Error) => { setError(msg(e)); setFlags({ u: true, w: true, b: true }) }
-    // Jika cache kosong & server belum menjawab, jangan salah mengira pengguna baru → tunggu server (maks 6 dtk)
+    // If the cache is empty and the server has not answered yet, do not mistake a returning user for a new one: wait for the server (max 6 s)
     const timer = setTimeout(() => setFlags((f) => ({ ...f, u: true })), 6000)
     const u1 = repo.subscribeUserDoc((d, fromCache) => {
       setProfile(d?.profile ?? null); setProgram(d?.program ?? null)

@@ -167,7 +167,7 @@ export function buildInsights(profile: Profile, program: Program | null | undefi
     id: 'overtrain', kind: 'tip', title: 'Beginner: consider 3–4 days', body: 'Beginner muscles and tendons need time to adapt. 3–4 days/week usually gives the same progress with less injury risk.', link: '/profile'
   })
 
-  // volume per otot (7 hari terakhir)
+  // weekly volume per muscle (last 7 days)
   const recent = sorted.filter((w) => w.date >= now - 7 * DAY_MS)
   if (recent.length >= 2) {
     const sets = weeklyMuscleSets(sorted, now - 7 * DAY_MS)
@@ -184,7 +184,7 @@ export function buildInsights(profile: Profile, program: Program | null | undefi
     else if (push > 0 && pull / push > 1.8) out.push({ id: 'balance2', kind: 'tip', title: 'More pulling than pushing', body: 'Balance it with an extra 2–4 sets of chest/shoulders this week.' })
   }
 
-  // stagnasi
+  // stalls
   const ids = new Set<string>(); sorted.slice(0, 12).forEach((w) => w.exercises.forEach((e) => ids.add(e.exId)))
   const stalled: string[] = []
   for (const id of ids) {
@@ -196,7 +196,7 @@ export function buildInsights(profile: Profile, program: Program | null | undefi
   }
   if (stalled.length) out.push({ id: 'stall', kind: 'tip', title: `Stalled: ${stalled[0]}`, body: 'No 1RM increase in the last three sessions. Try: better sleep/food, drop the weight 10% and rebuild, change the rep range, or switch to a variation.', link: '/program' })
 
-  // kelelahan & deload
+  // fatigue & deload
   const last3 = sorted.slice(0, 3)
   const rpes = last3.flatMap((w) => w.exercises.flatMap((e) => workingSets(e).map((s) => s.rpe).filter((x): x is number => typeof x === 'number')))
   if (last3.length === 3 && rpes.length >= 6 && rpes.reduce((a, b) => a + b, 0) / rpes.length >= 9.3) out.push({ id: 'fatigue', kind: 'warn', title: 'Fatigue is building up', body: 'Average RPE ≥ 9 over the last 3 sessions. Take a deload week (volume −40%) or sleep more before adding weight.' })
@@ -205,7 +205,7 @@ export function buildInsights(profile: Profile, program: Program | null | undefi
     if (m.week === 4) out.push({ id: 'deload', kind: 'tip', title: 'Deload week', body: 'Cut sets by about 40% and keep RPE around 6. This is not time off — it is an investment so the next cycle is stronger.' })
   }
 
-  // berat badan
+  // body weight
   const bl = bodylogs.filter((b) => b.date >= now - 28 * DAY_MS).sort((a, b) => a.date - b.date)
   if (bl.length >= 3 && bl[bl.length - 1].date - bl[0].date >= 10 * DAY_MS) {
     const spanW = (bl[bl.length - 1].date - bl[0].date) / (7 * DAY_MS)

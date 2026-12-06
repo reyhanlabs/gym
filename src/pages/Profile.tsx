@@ -47,6 +47,8 @@ export default function Profile() {
       </div>
       <Link to="/tools" className="card tap row mt12" style={{ color: 'inherit', textDecoration: 'none' }}><Icon name="calc" /><span className="grow"><b>Tools</b><div className="muted small">1RM, plates, warm-up, calories & macros</div></span><Icon name="right" /></Link>
 
+      <Link to="/guide" className="card tap row mt12" style={{ color: 'inherit', textDecoration: 'none' }}><Icon name="book" /><span className="grow"><b>User guide</b><div className="muted small">How to use Gofitly, step by step</div></span></Link>
+
       <div className="section">
         <div className="title"><h2>Edit profile & goals</h2></div>
         <div className="card"><ProfileEditor value={p} onChange={setP} step="all" /></div>

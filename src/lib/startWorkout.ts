@@ -22,7 +22,7 @@ export function buildDraft(program: Program | null, dayId: string | undefined, w
     id: uid(),
     startedAt: Date.now(),
     dayId: day?.id,
-    name: day?.name ?? 'Latihan Bebas',
+    name: day?.name ?? 'Free workout',
     exercises: (day?.exercises ?? []).map((pe) => makeExLog(pe.exId, pe.sets, pe.repMin, pe.repMax, pe.restSec, workouts, mult))
   }
 }

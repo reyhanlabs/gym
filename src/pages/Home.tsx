@@ -161,6 +161,7 @@ export default function Home() {
           ))}
         </div>
       )}
+      <p className="center small mt16"><Link to="/guide">New here? Read the user guide</Link></p>
       <p className="muted tiny center mt24">{GOAL_LABEL[profile.goal]} • {LEVEL_LABEL[profile.level]} • {program?.name}</p>
 
       <BodyWeightSheet open={bw} onClose={() => setBw(false)} />

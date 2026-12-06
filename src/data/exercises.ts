@@ -1,6 +1,6 @@
 import type { Exercise, Muscle, Pattern } from '../types'
 
-// [id, nama, otot utama, otot bantu, alat(bw|db|gym), level(1-3), pola, compound, timed, langkah (dipisah |), tips]
+// [id, name, primary muscle, secondary muscles, equipment (bw|db|gym), level (1-3), pattern, compound, timed, steps (separated by |), tip]
 type Row = [string, string, Muscle, string, 'bw' | 'db' | 'gym', 1 | 2 | 3, Pattern, 0 | 1, 0 | 1, string, string]
 
 const rows: Row[] = [

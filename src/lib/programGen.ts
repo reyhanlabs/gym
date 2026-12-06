@@ -10,7 +10,7 @@ export const isAvailable = (ex: Exercise, equip: Equip): boolean =>
 export const defaultWeekdays = (n: number): number[] =>
   ({ 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6] } as Record<number, number[]>)[clamp(n, 2, 6)]
 
-type Slot = string // "pola|pola-cadangan"
+type Slot = string // "pattern|fallback-pattern"
 interface Template { name: string; focus: string; slots: Slot[] }
 
 const T = {

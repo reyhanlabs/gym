@@ -7,6 +7,7 @@ import { Icon, type IconName } from './components/Icon'
 import { Spinner } from './components/ui'
 import Login from './pages/Login'
 import { Privacy, Terms } from './pages/Legal'
+import Guide from './pages/Guide'
 import Onboarding from './pages/Onboarding'
 import Home from './pages/Home'
 import Program from './pages/Program'
@@ -54,6 +55,7 @@ function Authed() {
         <Route path="/library" element={<Library />} />
         <Route path="/tools" element={<Tools />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/guide" element={<Guide />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<Navigate to="/" replace />} />
