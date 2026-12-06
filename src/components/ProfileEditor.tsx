@@ -2,7 +2,8 @@ import type { Equip, Goal, Level, Profile } from '../types'
 import { DAY_SHORT } from '../types'
 import { defaultWeekdays } from '../lib/programGen'
 import { cx } from '../lib/utils'
-import { NumField } from './ui'
+import { NumField, WeightField } from './ui'
+import { useUnit } from '../lib/units'
 
 const GOALS: Array<[Goal, string, string, string]> = [
   ['muscle', '💪', 'Build muscle', 'Hypertrophy: size and shape'],
@@ -35,6 +36,7 @@ export function profileValid(p: Profile, step: number | 'all'): boolean {
 }
 
 export function ProfileEditor({ value: p, onChange, step }: { value: Profile; onChange: (p: Profile) => void; step: number | 'all' }) {
+  const unit = useUnit()
   const set = (patch: Partial<Profile>) => onChange({ ...p, ...patch })
   const show = (n: number) => step === 'all' || step === n
   const toggleDay = (d: number) => {
@@ -110,7 +112,7 @@ export function ProfileEditor({ value: p, onChange, step }: { value: Profile; on
         <section>
           <p className="muted small">Optional — used for the calorie & macro calculator and body weight tracking. You can leave it blank.</p>
           <div className="grid2">
-            <div><label className="f">Weight (kg)</label><NumField value={p.weightKg ?? ''} onChange={(v) => set({ weightKg: num(v) })} step={0.5} min={0} max={500} placeholder="70" /></div>
+            <div><label className="f">Weight ({unit})</label><WeightField value={p.weightKg ?? ''} onChange={(v) => set({ weightKg: num(v) })} step={0.5} placeholder={unit === 'lb' ? '155' : '70'} /></div>
             <div><label className="f">Height (cm)</label><NumField value={p.heightCm ?? ''} onChange={(v) => set({ heightCm: num(v) })} step={1} min={0} max={260} placeholder="170" decimal={false} /></div>
             <div><label className="f">Age</label><NumField value={p.age ?? ''} onChange={(v) => set({ age: num(v) })} step={1} min={0} max={110} placeholder="25" decimal={false} /></div>
             <div><label className="f">Sex</label>

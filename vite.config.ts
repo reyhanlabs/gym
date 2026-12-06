@@ -16,8 +16,15 @@ export default defineConfig({
         theme_color: '#fbf6f9',
         background_color: '#fbf6f9',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
+        id: '/',
+        scope: '/',
         start_url: '/',
+        categories: ['health', 'fitness', 'lifestyle'],
+        shortcuts: [
+          { name: 'Start workout', short_name: 'Workout', url: '/workout', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'My program', short_name: 'Program', url: '/program', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] }
+        ],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

@@ -1,3 +1,4 @@
+import { getUnit, kgToU } from './units'
 export const uid = (): string =>
   (typeof crypto !== 'undefined' && 'randomUUID' in crypto)
     ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
@@ -39,7 +40,7 @@ export const fmtDate = (t: number, opts?: Intl.DateTimeFormatOptions): string =>
 export const fmtDateLong = (t: number): string =>
   new Date(t).toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 export const fmtVol = (v: number): string =>
-  v >= 10000 ? `${fmtNum(v / 1000, 1)} t` : `${Math.round(v).toLocaleString('en-US')} kg`
+  getUnit() === 'kg' && v >= 10000 ? `${fmtNum(v / 1000, 1)} t` : `${Math.round(kgToU(v, 0)).toLocaleString('en-US')} ${getUnit()}`
 
 export const cx = (...a: Array<string | false | null | undefined>) => a.filter(Boolean).join(' ')
 

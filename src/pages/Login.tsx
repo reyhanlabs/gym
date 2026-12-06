@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { Icon } from '../components/Icon'
 
@@ -35,7 +36,7 @@ export default function Login() {
             <b>Demo mode:</b> Firebase is not configured, so data is stored only on this device. Fill in <code>.env.local</code> (see README) to enable Google sign-in and multi-user sync.
           </div>
         )}
-        <p className="muted tiny center mt16">By signing in, you agree your data is stored in your own account, readable only by you. This training guidance is educational and not a substitute for medical advice — stop exercising if you feel sharp pain, dizziness or shortness of breath.</p>
+        <p className="muted tiny center mt16">By signing in you confirm you are 16 or older and accept the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>. Gofitly gives general educational guidance, not medical advice — stop exercising if you feel pain, dizziness or chest discomfort.</p>
       </div>
     </div>
   )

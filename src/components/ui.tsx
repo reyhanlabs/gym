@@ -1,19 +1,33 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { cx } from '../lib/utils'
+import { kgToU, uToKg } from '../lib/units'
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const opener = document.activeElement as HTMLElement | null
+    ref.current?.focus()
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { onClose(); return }
+      if (e.key !== 'Tab' || !ref.current) return
+      const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null)
+      if (!items.length) { e.preventDefault(); return }
+      const first = items[0], last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
     window.addEventListener('keydown', k)
     const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'
-    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = prev }
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = prev; opener?.focus?.() }
   }, [open, onClose])
   if (!open) return null
   return (
     <div className="sheet-bg" onClick={onClose} role="presentation">
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="grab" />
         {title && <div className="row between mb12"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="x" /></button></div>}
         {children}
@@ -72,6 +86,14 @@ export function NumField({ value, onChange, step = 1, min = 0, max = 9999, place
       <button type="button" className="icon-btn" aria-label="Increase" onClick={() => onChange(clampV((Number(value) || 0) + step))}><Icon name="plus" /></button>
     </div>
   )
+}
+
+/** Numeric field whose value is stored in kg but shown/edited in the user's chosen unit. */
+export function WeightField({ value, onChange, step = 0.5, max = 500, placeholder }: {
+  value: number | ''; onChange: (kg: number | '') => void; step?: number; max?: number; placeholder?: string
+}) {
+  return <NumField value={value === '' ? '' : kgToU(value)} onChange={(v) => onChange(v === '' ? '' : uToKg(v))}
+    step={step} max={kgToU(max, 0)} placeholder={placeholder} />
 }
 
 export function PageHeader({ title, sub, back, right }: { title: string; sub?: string; back?: () => void; right?: ReactNode }) {

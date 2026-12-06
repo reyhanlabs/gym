@@ -4,6 +4,7 @@ import { getEx } from '../data/exercises'
 import { e1rm } from './calc'
 import { mesoWeek } from './programGen'
 import { DAY_MS, fmtNum, roundTo, startOfDay, startOfWeek } from './utils'
+import { wFmt } from './units'
 
 export const workingSets = (l: ExLog): SetLog[] => l.sets.filter((s) => s.done && !s.warm && s.r > 0)
 
@@ -49,17 +50,17 @@ export function suggestNext(exId: string, repMin: number, repMax: number, workou
   }
   if (allMax && avgRpe <= 9) {
     const w = roundTo(top + inc, inc >= 2.5 ? 2.5 : 1)
-    return { weight: w, reps: repMin, kind: 'up', reason: `All sets reached ${repMax} reps. Go up to ${fmtNum(w)} kg.` }
+    return { weight: w, reps: repMin, kind: 'up', reason: `All sets reached ${repMax} reps. Go up to ${wFmt(w)}.` }
   }
   const fails = atTop.filter((s) => s.r < repMin).length
   const prev = h[1]?.sets
   const prevFail = prev ? prev.filter((s) => s.w === maxWeight(prev) && s.r < repMin).length >= 2 : false
   if (fails >= 2 && prevFail) {
     const w = Math.max(0, roundTo(top * 0.92, inc >= 2.5 ? 2.5 : 1))
-    return { weight: w, reps: repMin + 1, kind: 'down', reason: `Two sessions in a row below ${repMin} reps. Drop to ${fmtNum(w)} kg and build back up.` }
+    return { weight: w, reps: repMin + 1, kind: 'down', reason: `Two sessions in a row below ${repMin} reps. Drop to ${wFmt(w)} and build back up.` }
   }
   const best = Math.max(...atTop.map((s) => s.r))
-  return { weight: top, reps: Math.min(repMax, best + 1), kind: 'keep', reason: `Stay at ${fmtNum(top)} kg and aim for ${Math.min(repMax, best + 1)} reps per set.` }
+  return { weight: top, reps: Math.min(repMax, best + 1), kind: 'keep', reason: `Stay at ${wFmt(top)} and aim for ${Math.min(repMax, best + 1)} reps per set.` }
 }
 
 export function detectPRs(logs: ExLog[], prior: Workout[]): string[] {
@@ -71,8 +72,8 @@ export function detectPRs(logs: ExLog[], prior: Workout[]): string[] {
     const pE1 = Math.max(...h.map((x) => bestE1(x.sets)))
     const cW = maxWeight(ws), cE = bestE1(ws)
     const name = getEx(l.exId).name
-    if (cW > pMaxW && pMaxW > 0) out.push(`${name}: heaviest weight ${fmtNum(cW)} kg`)
-    else if (cE > pE1 * 1.005 && pE1 > 0) out.push(`${name}: estimated 1RM ${fmtNum(cE)} kg`)
+    if (cW > pMaxW && pMaxW > 0) out.push(`${name}: heaviest weight ${wFmt(cW)}`)
+    else if (cE > pE1 * 1.005 && pE1 > 0) out.push(`${name}: estimated 1RM ${wFmt(cE)}`)
   }
   return out
 }

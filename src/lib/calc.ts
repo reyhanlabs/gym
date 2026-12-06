@@ -43,9 +43,9 @@ export function plateBreakdown(target: number, bar = 20, plates = [25, 20, 15, 1
   return { plates: out, rest: Math.round(side * 100) / 100, valid: true }
 }
 
-export function warmupSets(work: number, barOrMin = 20): Array<{ w: number; r: number }> {
+export function warmupSets(work: number, barOrMin = 20, inc = 2.5): Array<{ w: number; r: number }> {
   if (work <= barOrMin * 1.3) return [{ w: Math.round(work * 0.6), r: 8 }]
-  const step = (x: number) => Math.max(barOrMin, roundTo(x, 2.5))
+  const step = (x: number) => Math.max(barOrMin, roundTo(x, inc))
   return [
     { w: step(work * 0.4), r: 8 },
     { w: step(work * 0.6), r: 5 },

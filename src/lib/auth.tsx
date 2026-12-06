@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut as fbSignOut
+  GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut as fbSignOut,
+  deleteUser, reauthenticateWithPopup
 } from 'firebase/auth'
 import { auth, firebaseEnabled } from './firebase'
 
@@ -12,6 +13,7 @@ interface AuthCtx {
   demo: boolean
   signIn: () => Promise<void>
   signOut: () => Promise<void>
+  deleteAccount: () => Promise<void>
 }
 const Ctx = createContext<AuthCtx>(null as unknown as AuthCtx)
 export const useAuth = () => useContext(Ctx)
@@ -79,6 +81,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await fbSignOut(auth)
   }, [])
 
-  const value = useMemo(() => ({ user, loading, error, demo: !firebaseEnabled, signIn, signOut }), [user, loading, error, signIn, signOut])
+  /** Removes the sign-in account itself (call after the user's data has been wiped). */
+  const deleteAccount = useCallback(async () => {
+    if (!firebaseEnabled || !auth) { localStorage.removeItem(DEMO_KEY); setUser(null); return }
+    const u = auth.currentUser; if (!u) return
+    try { await deleteUser(u) } catch (e) {
+      if ((e as { code?: string }).code === 'auth/requires-recent-login') {
+        await reauthenticateWithPopup(u, new GoogleAuthProvider()); await deleteUser(u)
+      } else throw e
+    }
+  }, [])
+
+  const value = useMemo(() => ({ user, loading, error, demo: !firebaseEnabled, signIn, signOut, deleteAccount }), [user, loading, error, signIn, signOut, deleteAccount])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

@@ -8,10 +8,12 @@ import { bestE1, history, maxWeight, weeklyMuscleSets } from '../lib/coach'
 import { getEx } from '../data/exercises'
 import { MUSCLE_LABEL, type Muscle } from '../types'
 import { DAY_MS, cx, fmtDate, fmtDuration, fmtNum, fmtVol, startOfDay, startOfWeek } from '../lib/utils'
+import { kgToU, wNum, wFmt, useUnit } from '../lib/units'
 
 type Tab = 'ringkasan' | 'kekuatan' | 'tubuh' | 'riwayat'
 
 export default function Progress() {
+  const unit = useUnit()
   const { workouts, bodylogs, profile, removeWorkout, removeBodyLog } = useData()
   const toast = useToast()
   const [tab, setTab] = useState<Tab>('ringkasan')
@@ -86,15 +88,15 @@ export default function Progress() {
             <label className="f" htmlFor="exsel" style={{ marginTop: 0 }}>Exercise</label>
             <select id="exsel" className="input" value={selEx} onChange={(e) => setExId(e.target.value)}>{performed.map((id) => <option key={id} value={id}>{getEx(id).name}</option>)}</select>
             <div className="card mt12">
-              <div className="row between"><b>Estimated 1RM</b><span className="tag a">{fmtNum(Math.max(0, ...pts.map((p) => p.y)))} kg best</span></div>
-              {getEx(selEx).timed ? <p className="muted small mt8">Timed exercises do not have a 1RM.</p> : <LineChart points={pts} unit=" kg" />}
+              <div className="row between"><b>Estimated 1RM</b><span className="tag a">{wFmt(Math.max(0, ...pts.map((p) => p.y)))} best</span></div>
+              {getEx(selEx).timed ? <p className="muted small mt8">Timed exercises do not have a 1RM.</p> : <LineChart points={pts.map((p) => ({ x: p.x, y: kgToU(p.y, 1) }))} unit={` ${unit}`} />}
             </div>
             <div className="card">
               <b>Recent sessions</b>
               {h.slice(0, 6).map((x) => (
-                <div key={x.date} className="row between small mt8"><span className="muted">{fmtDate(x.date)}</span><span>{x.sets.map((s) => getEx(selEx).timed ? `${s.r}"` : `${fmtNum(s.w)}×${s.r}`).join('  ')}</span></div>
+                <div key={x.date} className="row between small mt8"><span className="muted">{fmtDate(x.date)}</span><span>{x.sets.map((s) => getEx(selEx).timed ? `${s.r}"` : `${wNum(s.w)}×${s.r}`).join('  ')}</span></div>
               ))}
-              <p className="muted tiny mt8">Heaviest weight: {fmtNum(Math.max(0, ...h.map((x) => maxWeight(x.sets))))} kg</p>
+              <p className="muted tiny mt8">Heaviest weight: {wFmt(Math.max(0, ...h.map((x) => maxWeight(x.sets))))}</p>
             </div>
             <div className="section"><div className="title"><h2>Latest records</h2></div>
               {workouts.filter((w) => w.prs.length).slice(0, 5).map((w) => <div key={w.id} className="card" style={{ marginBottom: 8 }}><div className="muted small">{fmtDate(w.date)}</div>{w.prs.map((p) => <div key={p} className="small"><Icon name="trophy" size={14} className="accent" /> {p}</div>)}</div>)}
@@ -108,12 +110,12 @@ export default function Progress() {
         <>
           <button className="btn primary block mb12" onClick={() => setBw(true)}><Icon name="plus" /> Log body weight</button>
           <div className="card">
-            <div className="row between"><b>Body weight</b>{bl.length >= 2 && <span className={cx('tag', delta <= 0 ? 'g' : 'w')}>{delta > 0 ? '+' : ''}{fmtNum(delta)} kg</span>}</div>
-            <LineChart points={bl.map((b) => ({ x: b.date, y: b.weightKg }))} unit=" kg" />
+            <div className="row between"><b>Body weight</b>{bl.length >= 2 && <span className={cx('tag', delta <= 0 ? 'g' : 'w')}>{delta > 0 ? '+' : ''}{wNum(delta)} {unit}</span>}</div>
+            <LineChart points={bl.map((b) => ({ x: b.date, y: kgToU(b.weightKg, 1) }))} unit={` ${unit}`} />
             {bmi && <p className="muted small mt8">Latest BMI ≈ {fmtNum(bmi)} (only a rough guide; it does not separate muscle from fat).</p>}
           </div>
           {[...bodylogs].slice(0, 12).map((b) => (
-            <div key={b.id} className="card row between" style={{ marginTop: 8, padding: 10 }}><span>{fmtDate(b.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span><b>{b.weightKg} kg</b><button className="icon-btn" aria-label="Delete" onClick={() => setDel({ kind: 'b', id: b.id })}><Icon name="trash" size={16} /></button></div>
+            <div key={b.id} className="card row between" style={{ marginTop: 8, padding: 10 }}><span>{fmtDate(b.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span><b>{wFmt(b.weightKg)}</b><button className="icon-btn" aria-label="Delete" onClick={() => setDel({ kind: 'b', id: b.id })}><Icon name="trash" size={16} /></button></div>
           ))}
         </>
       )}
@@ -127,7 +129,7 @@ export default function Progress() {
             </button>
             {openId === w.id && (
               <div className="mt8">
-                {w.exercises.map((e, i) => <div key={i} className="small" style={{ padding: '4px 0' }}><b>{getEx(e.exId).name}</b><div className="muted">{e.sets.map((s) => (s.warm ? 'W ' : '') + (getEx(e.exId).timed ? `${s.r}"` : `${fmtNum(s.w)}×${s.r}`)).join('  •  ')}</div></div>)}
+                {w.exercises.map((e, i) => <div key={i} className="small" style={{ padding: '4px 0' }}><b>{getEx(e.exId).name}</b><div className="muted">{e.sets.map((s) => (s.warm ? 'W ' : '') + (getEx(e.exId).timed ? `${s.r}"` : `${wNum(s.w)}×${s.r}`)).join('  •  ')}</div></div>)}
                 {w.prs.map((p) => <div key={p} className="small accent">🏆 {p}</div>)}
                 {w.notes && <p className="muted small mt8">“{w.notes}”</p>}
                 <button className="btn danger sm mt8" onClick={() => setDel({ kind: 'w', id: w.id })}><Icon name="trash" size={14} /> Delete session</button>

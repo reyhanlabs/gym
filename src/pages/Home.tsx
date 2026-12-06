@@ -12,6 +12,7 @@ import { Icon } from '../components/Icon'
 import { cx, fmtDate, fmtVol, startOfWeek } from '../lib/utils'
 import { BodyWeightSheet } from '../components/BodyWeightSheet'
 import { Sheet } from '../components/ui'
+import { wFmt } from '../lib/units'
 
 export default function Home() {
   const { profile, program, workouts, bodylogs } = useData()
@@ -129,9 +130,23 @@ export default function Home() {
 
       <div className="section">
         <div className="title"><h2>Shortcuts</h2></div>
-        <div className="grid2">
-          <button className="card tap row" onClick={() => setBw(true)}><Icon name="scale" /><span><b>Log weight</b><br /><span className="muted small">{bodylogs[0] ? `Latest ${bodylogs[0].weightKg} kg` : 'No data yet'}</span></span></button>
-          <Link to="/tools" className="card tap row" style={{ color: 'inherit', textDecoration: 'none' }}><Icon name="calc" /><span><b>Tools</b><br /><span className="muted small">1RM, plates, calories</span></span></Link>
+        <div className="shortcuts">
+          <button className="shortcut" onClick={() => setBw(true)}>
+            <span className="sc-ic pink"><Icon name="scale" /></span>
+            <span className="sc-tx"><b>Log weight</b><span className="muted small">{bodylogs[0] ? `Latest ${wFmt(bodylogs[0].weightKg)}` : 'No data yet'}</span></span>
+          </button>
+          <Link to="/tools" className="shortcut">
+            <span className="sc-ic teal"><Icon name="calc" /></span>
+            <span className="sc-tx"><b>Tools</b><span className="muted small">1RM, plates & more</span></span>
+          </Link>
+          <Link to="/progress" className="shortcut">
+            <span className="sc-ic blue"><Icon name="chart" /></span>
+            <span className="sc-tx"><b>Progress</b><span className="muted small">Charts and PRs</span></span>
+          </Link>
+          <Link to="/library" className="shortcut">
+            <span className="sc-ic lav"><Icon name="book" /></span>
+            <span className="sc-tx"><b>Library</b><span className="muted small">Exercises</span></span>
+          </Link>
         </div>
       </div>
 

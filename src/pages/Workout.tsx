@@ -14,6 +14,7 @@ import { warmupSets } from '../lib/calc'
 import { cx, fmtClock, fmtDuration, fmtNum, fmtVol } from '../lib/utils'
 import type { ExLog, SetLog, Workout as W } from '../types'
 import { MUSCLE_LABEL } from '../types'
+import { kgToU, uToKg, wNum, useUnit } from '../lib/units'
 
 function NumInput({ value, onChange, placeholder, label }: { value: number; onChange: (n: number) => void; placeholder?: string; label: string }) {
   const [txt, setTxt] = useState(value ? String(value) : '')
@@ -40,6 +41,7 @@ function beep() {
 }
 
 export default function Workout() {
+  const unit = useUnit()
   const { draft, setDraft } = useDraft()
   const { workouts, program, profile, addWorkout } = useData()
   const nav = useNavigate()
@@ -188,7 +190,7 @@ export default function Workout() {
             {sug && !ex.timed && <div className={cx('hint', sug.kind === 'down' && 'down', sug.kind === 'keep' && 'keep')}>🎯 {sug.reason}</div>}
             {!sug && !ex.timed && <div className="hint keep">First time? Pick a weight that leaves you about 3 reps in reserve (RPE 7).</div>}
             <table className="sets">
-              <thead><tr><th>Set</th><th>Prev</th>{!ex.timed && <th>kg</th>}<th>{ex.timed ? 'sec' : 'reps'}</th><th /></tr></thead>
+              <thead><tr><th>Set</th><th>Prev</th>{!ex.timed && <th>{unit}</th>}<th>{ex.timed ? 'sec' : 'reps'}</th><th /></tr></thead>
               <tbody>
                 {e.sets.map((s, j) => {
                   const n = s.warm ? 'W' : ++wi
@@ -196,8 +198,8 @@ export default function Workout() {
                   return (
                     <tr key={j} className={cx(s.done && 'done')}>
                       <td><span className={cx('num', s.warm && 'warm')} onClick={() => e.sets.length > 1 && !s.done && removeSet(i, j)} title="Tap to remove set" role="button" aria-label={`Set ${n}`}>{n}</span></td>
-                      <td className="prev">{!s.warm && p ? (ex.timed ? `${p.r}"` : `${fmtNum(p.w)}×${p.r}`) : '–'}</td>
-                      {!ex.timed && <td><NumInput label={`Weight set ${n}`} value={s.w} onChange={(w) => patchSet(i, j, { w })} placeholder="0" /></td>}
+                      <td className="prev">{!s.warm && p ? (ex.timed ? `${p.r}"` : `${wNum(p.w)}×${p.r}`) : '–'}</td>
+                      {!ex.timed && <td><NumInput label={`Weight set ${n}`} value={kgToU(s.w)} onChange={(w) => patchSet(i, j, { w: uToKg(w) })} placeholder="0" /></td>}
                       <td><NumInput label={`Reps set ${n}`} value={s.r} onChange={(r) => patchSet(i, j, { r })} placeholder="0" /></td>
                       <td><button className="chk" onClick={() => toggleSet(i, j)} aria-label={s.done ? 'Undo set' : 'Complete set'} aria-pressed={s.done}><Icon name="check" /></button></td>
                     </tr>

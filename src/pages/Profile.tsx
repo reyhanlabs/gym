@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useData } from '../lib/data'
-import { PageHeader, Confirm, useToast } from '../components/ui'
+import { PageHeader, Confirm, Segmented, useToast } from '../components/ui'
+import { setUnit, useUnit } from '../lib/units'
 import { Icon } from '../components/Icon'
 import { ProfileEditor, profileValid } from '../components/ProfileEditor'
 import { generateProgram } from '../lib/programGen'
@@ -13,7 +14,9 @@ const structural = (a: PT, b: PT) =>
   a.sessionMin !== b.sessionMin || [...a.weekdays].sort().join() !== [...b.weekdays].sort().join()
 
 export default function Profile() {
-  const { user, signOut, demo } = useAuth()
+  const { user, signOut, demo, deleteAccount } = useAuth()
+  const unit = useUnit()
+  const [delAcc, setDelAcc] = useState(false)
   const { profile, saveProfile, saveProfileAndProgram, exportJSON, wipe } = useData()
   const toast = useToast()
   const [p, setP] = useState<PT | null>(profile)
@@ -51,11 +54,22 @@ export default function Profile() {
       </div>
 
       <div className="section">
+        <div className="title"><h2>Preferences</h2></div>
+        <div className="card">
+          <label className="f" style={{ marginTop: 0 }}>Weight unit</label>
+          <Segmented value={unit} onChange={setUnit} options={[['kg', 'Kilograms (kg)'], ['lb', 'Pounds (lb)']]} />
+          <p className="muted tiny mt8">Applies on this device. Your data is stored in kg internally, so you can switch any time without losing anything.</p>
+        </div>
+      </div>
+
+      <div className="section">
         <div className="title"><h2>Data & privacy</h2></div>
         <div className="card col">
           <p className="muted small">Your data is stored in your own account (Firestore) and can only be read by you. This app does not sell or share data.</p>
           <button className="btn" onClick={exportJSON}><Icon name="download" /> Export all data (JSON)</button>
           <button className="btn danger" onClick={() => setWipeAsk(true)}><Icon name="trash" /> Delete all my data</button>
+          <button className="btn danger" onClick={() => setDelAcc(true)}><Icon name="trash" /> Delete my account</button>
+          <p className="muted tiny"><Link to="/privacy">Privacy Policy</Link> • <Link to="/terms">Terms of Use</Link></p>
           <button className="btn" onClick={() => setOut(true)}><Icon name="logout" /> Sign out</button>
         </div>
       </div>
@@ -64,6 +78,8 @@ export default function Profile() {
       <Confirm open={regen} onClose={() => setRegen(false)} title="Rebuild program?" body="Changing your goal, level, equipment, session length or training days will create a new program. Your workout history stays safe." confirmLabel="Save & rebuild" onConfirm={saveRegen} />
       <Confirm open={wipeAsk} onClose={() => setWipeAsk(false)} danger title="Delete all data?" body="Your profile, program, workout history and body weight will be permanently deleted from your account. Export first if needed." confirmLabel="Delete permanently"
         onConfirm={async () => { try { await wipe(); toast('All data deleted') } catch { toast('Could not delete') } }} />
+      <Confirm open={delAcc} onClose={() => setDelAcc(false)} danger title="Delete your account?" body="This permanently deletes all your data and your Gofitly sign-in account. It cannot be undone. Export your data first if you want a copy." confirmLabel="Delete account"
+        onConfirm={async () => { try { await wipe(); await deleteAccount() } catch { toast('Could not delete the account. Sign in again and retry.') } }} />
       <Confirm open={out} onClose={() => setOut(false)} title="Sign out?" body={demo ? 'Demo data stays on this device.' : 'You can sign back in any time with Google.'} confirmLabel="Sign out" onConfirm={() => { signOut() }} />
     </div>
   )
