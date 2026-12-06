@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// GymKu — aturan keamanan Firestore
+// Gofitly — aturan keamanan Firestore
 // Prinsip: setiap pengguna HANYA bisa membaca/menulis data miliknya sendiri (users/{uid}/...),
 // seluruh path lain ditolak, dan setiap dokumen divalidasi bentuk + ukurannya di sisi server.
 service cloud.firestore {

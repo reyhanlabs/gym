@@ -76,7 +76,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     removeWorkout: (id) => guard((r) => r.deleteWorkout(id)),
     addBodyLog: (b) => guard((r) => r.saveBodyLog(b)),
     removeBodyLog: (id) => guard((r) => r.deleteBodyLog(id)),
-    exportJSON: () => download(`gymku-data-${new Date().toISOString().slice(0, 10)}.json`,
+    exportJSON: () => download(`gofitly-data-${new Date().toISOString().slice(0, 10)}.json`,
       JSON.stringify({ exportedAt: new Date().toISOString(), profile, program, workouts, bodylogs }, null, 2), 'application/json'),
     wipe: async () => { await guard((r) => r.deleteAll()); setProfile(null); setProgram(null); setWorkouts([]); setBodylogs([]) }
   }), [flags, error, profile, program, workouts, bodylogs, guard])

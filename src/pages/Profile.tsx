@@ -59,7 +59,7 @@ export default function Profile() {
           <button className="btn" onClick={() => setOut(true)}><Icon name="logout" /> Sign out</button>
         </div>
       </div>
-      <p className="muted tiny center mt24">GymKu v1.0 • Educational guidance, not medical advice. Consult a doctor before starting if you have a health condition, an injury, or are pregnant.</p>
+      <p className="muted tiny center mt24">Gofitly v1.0 • Educational guidance, not medical advice. Consult a doctor before starting if you have a health condition, an injury, or are pregnant.</p>
 
       <Confirm open={regen} onClose={() => setRegen(false)} title="Rebuild program?" body="Changing your goal, level, equipment, session length or training days will create a new program. Your workout history stays safe." confirmLabel="Save & rebuild" onConfirm={saveRegen} />
       <Confirm open={wipeAsk} onClose={() => setWipeAsk(false)} danger title="Delete all data?" body="Your profile, program, workout history and body weight will be permanently deleted from your account. Export first if needed." confirmLabel="Delete permanently"

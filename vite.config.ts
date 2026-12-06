@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg'],
       manifest: {
-        name: 'GymKu — Your Personal Gym Coach',
-        short_name: 'GymKu',
+        name: 'Gofitly — Your Personal Gym Coach',
+        short_name: 'Gofitly',
         description: 'Gym guidance from beginner to pro: programs, schedule, workout logger and smart coaching.',
         lang: 'en',
         theme_color: '#fbf6f9',

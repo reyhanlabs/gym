@@ -1,4 +1,4 @@
-# GymKu — Your Personal Gym Coach (PWA)
+# Gofitly — Your Personal Gym Coach (PWA)
 
 A gym guide app from beginner to pro: automatic programs, weekly schedule, workout logger with rest timer,
 weight suggestions (progressive overload), a smart coach, progress charts, an 80-exercise library and handy tools.
@@ -16,7 +16,7 @@ npm run dev        # without .env.local the app runs in DEMO MODE (data stays on
 1. Firebase Console → your project → **Build → Authentication → Get started → Sign-in method → Google → Enable**.
 2. **Build → Firestore Database → Create database** (production mode).
 3. **Project settings → Your apps → Web (</>)** → register the app → copy the config into `.env.local` (see `.env.example`).
-4. **Authentication → Settings → Authorized domains** → add your Vercel domain (e.g. `gymku.vercel.app`) and any custom domain.
+4. **Authentication → Settings → Authorized domains** → add your Vercel domain (e.g. `gofitly.vercel.app`) and any custom domain.
 5. Publish the security rules (REQUIRED before anyone else uses the app):
    ```bash
    npm i -g firebase-tools

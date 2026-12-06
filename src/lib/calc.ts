@@ -67,7 +67,7 @@ const stamp = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.ge
 
 export function buildICS(program: Program, profile: Profile, weeks = 12): string {
   const [hh, mm] = (profile.reminderTime || '18:00').split(':').map(Number)
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GymKu//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:GymKu Workout Schedule']
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gofitly//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Gofitly Workout Schedule']
   const now = new Date()
   for (const [wd, dayId] of Object.entries(program.schedule)) {
     const day = program.days.find((d) => d.id === dayId); if (!day) continue
@@ -79,7 +79,7 @@ export function buildICS(program: Program, profile: Profile, weeks = 12): string
     const desc = day.exercises.map((e, i) => `${i + 1}. ${getEx(e.exId).name} — ${e.sets}×${e.repMin}-${e.repMax}`).join('\n')
     lines.push(
       'BEGIN:VEVENT',
-      `UID:gymku-${program.id}-${wd}@gymku`,
+      `UID:gofitly-${program.id}-${wd}@gofitly`,
       `DTSTAMP:${stamp(new Date()).replace(/T\d+$/, 'T000000')}Z`,
       `DTSTART:${stamp(d)}`,
       `DTEND:${stamp(end)}`,

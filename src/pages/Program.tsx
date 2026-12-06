@@ -38,7 +38,7 @@ export default function Program() {
 
   const editing = edit ? program.days.find((d) => d.id === edit.d)?.exercises[edit.i] : null
 
-  const exportIcs = () => { download('gymku-jadwal.ics', buildICS(program, profile), 'text/calendar'); toast('Calendar file downloaded — open it to add it to Google Calendar / Apple Calendar') }
+  const exportIcs = () => { download('gofitly-schedule.ics', buildICS(program, profile), 'text/calendar'); toast('Calendar file downloaded — open it to add it to Google Calendar / Apple Calendar') }
   const askNotif = async () => {
     if (typeof Notification === 'undefined') { toast('This browser does not support notifications'); return }
     const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
